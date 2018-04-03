@@ -22,29 +22,6 @@
  */
 #include "crypteur.h"
 
-/*
- * Service de chiffrement utilisant la méthode XOR.
- *
- * @param fichierEntree nom du fichier d'entrée à chiffrer (déchiffrer)
- * @param fichierSortie nom du fichier de sortie chiffré (déchiffré)
- */
-void Crypteur::chiffrer(const char *fichierEntree, const char *fichierSortie) {
-    int caractere, i = 0;
-
-    flux[0].open(fichierEntree, ios::in | ios::binary);
-    flux[1].open(fichierSortie, ios::out | ios::binary);
-
-
-    while ((caractere = flux[0].get()) != EOF) {
-        if (i > clef.size()) i = 0;
-        caractere = caractere ^ clef[i++];
-        flux[1].put((unsigned char) caractere);
-    }
-
-    flux[0].close();
-    flux[1].close();
-}
-
 ostream &operator<<(ostream &os, Crypteur &unCrypteur) {
     os << "Valeurs des attributs de l'objet - Classe Crypteur" << endl;
     os << "clef : " << unCrypteur.clef << endl;
@@ -60,3 +37,4 @@ istream &operator>>(istream &is, Crypteur &unCrypteur) {
 
     return is;
 }
+
