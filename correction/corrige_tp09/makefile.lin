@@ -1,3 +1,6 @@
+# Copyright (c) 2018 Alain Lebret
+# Licensed under the MIT License.
+
 CXX= g++
 CFLAGS= -Wall -g -std=c++11
 OBJS= src/compress.o src/testcomp.o
@@ -12,4 +15,4 @@ src/%.o: src/%.cxx
 	$(CXX) $(CFLAGS) -o $@ -c $<
 
 clean:
-	$(RM) *.o $(EXEC)
+	$(RM) *.o src/*.o $(EXEC)

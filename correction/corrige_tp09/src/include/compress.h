@@ -1,25 +1,10 @@
 /*
- * C++ programming laboratory work.
+ * compress.h
  *
- * Copyright (C) 1995-2018 Alain Lebret
- * ENSICAEN
- * 6 Bd Maréchal Juin
- * 14000 Caen, France
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
- * or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
+ * Copyright (c) 2018 Alain Lebret
+ * Licensed under the MIT License.
  */
+
 #ifndef __COMPRESS_H
 #define __COMPRESS_H
 
@@ -43,9 +28,6 @@ namespace compression {
         /** The compression rate. */
         float rate_;
 
-        /** The input and output stream references. */
-        std::fstream *files_;
-
     public:
         /**
          * Creates a new compressor with the given threshold and repetition
@@ -53,12 +35,8 @@ namespace compression {
          * @param threshold
          * @param repetitionCode
          */
-        Compressor(int threshold, int repetitionCode) {
-            threshold_ = threshold;
-            repetitionCode_ = repetitionCode;
-            rate_ = 0.0;
-            files_ = new std::fstream[2];
-        }
+        Compressor(int threshold, int repetitionCode)
+            : threshold_(threshold), repetitionCode_(repetitionCode), rate_(0.0f) {}
 
         // accessor member functions.
         int getThreshold() const { return threshold_; }

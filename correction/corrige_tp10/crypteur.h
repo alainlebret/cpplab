@@ -1,25 +1,10 @@
 /*
- * C++ programming laboratory work.
+ * crypteur.h
  *
- * Copyright (C) 1995-2018 Alain Lebret
- * ENSICAEN
- * 6 Bd Maréchal Juin
- * 14000 Caen, France
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
- * or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
+ * Copyright (c) 2018 Alain Lebret
+ * Licensed under the MIT License.
  */
+
 #ifndef __CRYPTEUR_H
 #define __CRYPTEUR_H
 
@@ -27,44 +12,36 @@
 #include <fstream>
 #include <string>
 
-using namespace std;
-
 /**
  * Classe de chiffrement/déchiffrement de fichiers utilisant la méthode du XOR.
  */
 class Crypteur {
 protected:
     /** Clef de chiffrement */
-    string clef;
-
-    /** Flux de lecture et écriture des fichiers */
-    fstream *flux;
+    std::string clef;
 
 public:
     /**
      * Constructeur logique de la classe Crypteur, permet l'initialisation des
      * données membres de celle-ci.
      */
-    Crypteur(string uneclef) {
-        clef = uneclef;
-        flux = new fstream[2];
-    }
+    explicit Crypteur(const std::string& uneclef) : clef(uneclef) {}
 
     /**
      * Constructeur par défaut de la classe Crypteur, permet l'initialisation
      * des données membres de celle-ci.
      */
-    Crypteur();
+    Crypteur() = default;
 
     /**
      * Retourne la clef de chiffrement.
      */
-    string getclef() const { return clef; }
+    const std::string& getclef() const { return clef; }
 
     /**
      * Met à jour la clef de chiffrement.
      */
-    void setclef(const string &aclef) { clef = aclef; }
+    void setclef(const std::string &aclef) { clef = aclef; }
 
     /**
      * Retourne la longueur de la clef de chiffrement.
@@ -81,7 +58,8 @@ public:
      * @param fichierEntree nom du fichier d'entrée à chiffrer (déchiffrer)
      * @param fichierSortie nom du fichier de sortie chiffré (déchiffré)
      */
-    virtual void chiffrer(const char *fichierEntree, const char *fichierSortie) = 0;
+    virtual void chiffrer(const std::string& fichierEntree,
+                          const std::string& fichierSortie) = 0;
 
     /**
      * @brief Service de chiffrement.
@@ -93,19 +71,16 @@ public:
      * @param entree flux d'entrée à chiffrer (déchiffrer)
      * @param sortie flux de sortie chiffré (déchiffré)
      */
-    virtual void chiffrer(istream &entree, ostream &sortie) = 0;
+    virtual void chiffrer(std::istream &entree, std::ostream &sortie) = 0;
 
     /** Destructeur. */
-    ~Crypteur() {
-        clef = nullptr;
-        delete[] flux;
-    }
+    virtual ~Crypteur() = default;
 
     /** @brief Gestion du flux de sortie standard. */
-    friend ostream &operator<<(ostream &os, Crypteur &unCrypteur);
+    friend std::ostream &operator<<(std::ostream &os, Crypteur &unCrypteur);
 
     /** @brief Gestion du flux d'entrée standard. */
-    friend istream &operator>>(istream &is, Crypteur &unCrypteur);
+    friend std::istream &operator>>(std::istream &is, Crypteur &unCrypteur);
 
 };
 

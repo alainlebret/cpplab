@@ -1,0 +1,21 @@
+# Copyright (c) 2018 Alain Lebret
+# Licensed under the MIT License.
+
+CC= g++
+CFLAGS= -g
+OFILES= \
+	fichier.o test_fichier.o
+
+testfichier:	$(OFILES)
+		$(CC) $(CFLAGS) -o testfichier $(OFILES)
+#  Si bibliothèque mathématique nécessaire :
+#		$(CC) $(CFLAGS) -lm -o testfichier $(OFILES)
+
+fichier.o:	fichier.cxx
+		$(CC) $(CFLAGS) -c fichier.cxx
+test_fichier.o:	test_fichier.cxx
+		$(CC) $(CFLAGS) -c test_fichier.cxx
+
+
+
+

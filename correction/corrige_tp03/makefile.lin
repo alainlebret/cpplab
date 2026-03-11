@@ -1,0 +1,18 @@
+# Copyright (c) 2018 Alain Lebret
+# Licensed under the MIT License.
+
+CXX= g++
+CFLAGS= -Wall -g -std=c++11
+OBJS= dec2bin1.o
+EXEC= dec2bin1
+
+.PHONY: clean
+
+$(EXEC): $(OBJS)
+	$(CXX) -o $@ $^
+
+%.o: %.cxx
+	$(CXX) $(CFLAGS) -c $<
+
+clean:
+	$(RM) *.o $(EXEC)

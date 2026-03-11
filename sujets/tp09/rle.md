@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2018 Alain Lebret
+Licensed under the MIT License.
+-->
+
 # Compression RLE
 ## Introduction
 Le stockage de données et la transmission de celles-ci sur un support nécessite que leur taille soit minimale. Pour ces raisons des algorithmes de compression divers sont proposés (RLE, Huffmann, LZH, etc.).

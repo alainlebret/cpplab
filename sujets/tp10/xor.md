@@ -1,8 +1,13 @@
+<!--
+Copyright (c) 2018 Alain Lebret
+Licensed under the MIT License.
+-->
+
 # Chiffrement XOR
 ## Méthode
 Le système de chiffrement/déchiffrement XOR (ou exclusif) répond au schéma fonctionnel suivant :
 
-![XOR](tp10/xor.png)
+![XOR](xor.png)
 
 Les données sont chiffrées bit à bit à l'aide de la clef, cette dernière étant répétée autant de fois que nécessaire. L'intérêt de cette opération est sa réversibilité.
 

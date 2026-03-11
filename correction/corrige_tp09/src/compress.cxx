@@ -1,97 +1,93 @@
 /*
- * C++ programming laboratory work.
+ * compress.cxx
  *
- * Copyright (C) 1995-2018 Alain Lebret
- * ENSICAEN
- * 6 Bd Maréchal Juin
- * 14000 Caen, France
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
- * or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
+ * Copyright (c) 2018 Alain Lebret
+ * Licensed under the MIT License.
  */
+
 #include "include/compress.h"
 
 namespace compression {
 
     void Compressor::compress(const std::string& inputfile,
             const std::string& outputfile) {
-        int previousByte;
-        int currentByte;
-        int numberOfRepetitions;
-        float j = 0.0, k = 0.0;
+        std::ifstream input(inputfile, std::ios::binary);
+        std::ofstream output(outputfile, std::ios::binary);
+        float originalSize = 0.0f;
+        float compressedSize = 0.0f;
 
-        files_[0].open(inputfile, std::ios::in | std::ios::binary);
-        files_[1].open(outputfile, std::ios::out | std::ios::binary);
+        if (!input.is_open() || !output.is_open()) {
+            rate_ = 0.0f;
+            return;
+        }
 
-        numberOfRepetitions = 1;
-        previousByte = files_[0].get();
+        int previousByte = input.get();
+        if (previousByte == EOF) {
+            rate_ = 0.0f;
+            return;
+        }
 
-        do {
-            currentByte = files_[0].get();
-            j += 1;
-            if (currentByte == previousByte) {
-                numberOfRepetitions++;
-            } else {
-                if (numberOfRepetitions > threshold_) {
-                    files_[1].put(static_cast<char>(repetitionCode_));
-                    files_[1].put(static_cast<char>(numberOfRepetitions));
-                    files_[1].put(static_cast<char>(previousByte));
-                    k += 3;
-                } else {
-                    if (numberOfRepetitions > 1) {
-                        for (int i = 1; i <= numberOfRepetitions; i++) {
-                            files_[1].put(static_cast<char>(previousByte));
-                            k += 1;
-                        }
-                    } else {
-                        files_[1].put(static_cast<char>(previousByte));
-                        k += 1;
-                    }
-                }
-                numberOfRepetitions = 1;
-                previousByte = currentByte;
+        int repetitionCount = 1;
+        originalSize += 1.0f;
+
+        while (true) {
+            const int currentByte = input.get();
+            if (currentByte != EOF) {
+                originalSize += 1.0f;
             }
-        } while (currentByte != EOF);
 
-        rate_ = (j / k) * 100;
+            if (currentByte == previousByte && currentByte != EOF && repetitionCount < 255) {
+                repetitionCount++;
+                continue;
+            }
 
-        files_[0].close();
-        files_[1].close();
+            if (repetitionCount > threshold_) {
+                output.put(static_cast<char>(repetitionCode_));
+                output.put(static_cast<char>(repetitionCount));
+                output.put(static_cast<char>(previousByte));
+                compressedSize += 3.0f;
+            } else {
+                for (int i = 0; i < repetitionCount; i++) {
+                    output.put(static_cast<char>(previousByte));
+                    compressedSize += 1.0f;
+                }
+            }
+
+            if (currentByte == EOF) {
+                break;
+            }
+
+            previousByte = currentByte;
+            repetitionCount = 1;
+        }
+
+        rate_ = compressedSize > 0.0f ? (originalSize / compressedSize) * 100.0f : 0.0f;
     }
 
     void Compressor::decompress(const std::string& inputfile,
             const std::string& outputfile) {
-        int codeToRepeat;
-        int currentByte;
-        int numberOfRepetitions;
+        std::ifstream input(inputfile, std::ios::binary);
+        std::ofstream output(outputfile, std::ios::binary);
 
-        files_[0].open(inputfile, std::ios::in | std::ios::binary);
-        files_[1].open(outputfile, std::ios::out | std::ios::binary);
-
-        while ((currentByte = files_[0].get()) != EOF) {
-            if (currentByte == repetitionCode_) {
-                numberOfRepetitions = files_[0].get();
-                codeToRepeat = files_[0].get();
-                for (int i = 0; i < numberOfRepetitions; i++)
-                    files_[1].put(static_cast<char>(codeToRepeat));
-            } else {
-                files_[1].put(static_cast<char>(currentByte));
-            }
+        if (!input.is_open() || !output.is_open()) {
+            return;
         }
 
-        files_[0].close();
-        files_[1].close();
+        int currentByte;
+        while ((currentByte = input.get()) != EOF) {
+            if (currentByte == repetitionCode_) {
+                const int repetitionCount = input.get();
+                const int byteToRepeat = input.get();
+                if (repetitionCount == EOF || byteToRepeat == EOF) {
+                    break;
+                }
+                for (int i = 0; i < repetitionCount; i++) {
+                    output.put(static_cast<char>(byteToRepeat));
+                }
+            } else {
+                output.put(static_cast<char>(currentByte));
+            }
+        }
     }
 
     std::ostream &operator<<(std::ostream &os, Compressor &compressor) {
